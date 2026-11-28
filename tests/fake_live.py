@@ -359,10 +359,15 @@ async def main():
         end = await b.next(L.End, since=m, secs=2)
         check(end and end.session == 0 and end.reason == L.Reason.ERROR, f"START with live_start_by_bridge off: END 0 error ({end})")
 
-        # ---- an announcement during a session: it plays, the model ducked meanwhile, the session goes on
-        await person(e, False, 0.5)
+        # ---- an announcement during a session: it plays, the model ducked meanwhile, the session goes on.  Not at the
+        # session's start: a sound of ours that sounds at ACCEPT is taken for the wake sound's end and passes unducked
+        # for up to LA_OWN_PASS (1 s, live.c own_accept), so an announcement begun in it was ducked or not by whether
+        # the wake sound ended first (the check failed on every CI run since that rule, 2026-11-28); in the room's quiet
+        # part, 5 s of it ahead: the person's part would duck the model as well
+        await quiet_start(e)
         w, sp = await session(e, b); sp.talking = True
         await b.send(L.StateMsg(L.State.SPEAKING)); await until(lambda: e.state_line() == "speaking", 2)
+        await asyncio.sleep(1.1)                                    # (past LA_OWN_PASS from ACCEPT)
         mark = e.mark(); p0 = os.path.getsize(e.play) if os.path.exists(e.play) else 0; m = b.mark()
         res = await ha.cli.send_voice_assistant_announcement_await_response(f"http://127.0.0.1:{BASE + 9}/a.wav", 15, "hello")
         t = e.since(mark)

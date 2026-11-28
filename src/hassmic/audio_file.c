@@ -56,7 +56,7 @@ int cap_read(const void **data)
         n = fread(block, 2, 800, cap);
         if (n < 800) rewind(cap);
     }
-    usleep(50000);
+    { static long long due; struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); long long now = ts.tv_sec * 1000000LL + ts.tv_nsec / 1000; due = due && now - due < 50000 ? due + 50000 : now + 50000; if (due > now) usleep((useconds_t)(due - now)); }   /* live-hook: a block per 50 ms on average by a deadline, not usleep(50 ms) whose overshoot adds up (Docker Desktop: 4 %, 2 s a minute behind, where the tests take the capture for real time); held up a block or more: from now */
     pthread_mutex_lock(&echo_mu);
     for (int i = 0; i < 800; i++) {
         float *e = &echo[(cap_pos + i) % ECHO_LEN], v = block[i] + *e * 32768;
