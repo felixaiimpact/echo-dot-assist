@@ -229,6 +229,7 @@ rules() {
 # The socket hassmic hands a plugin drops such senders itself as well (plugin.c private_only, a socket filter); this
 # is the wall that holds before a packet reaches the Echo's stack.  IPv4 only: a plugin's sockets are (3.7)
 IN_JUMP="INPUT -i $WLAN -p udp -m udp --dport $PLUGIN_PORTS -j hassmic_in"
+LIVE_JUMP="INPUT -i $WLAN -p tcp -m tcp --dport 28934 -j hassmic_in"   # live-hook: hassmic Live's link (docs/live.md): from the local network only, third in INPUT
 rules_in() {
     for d in $KSRC; do echo "-A hassmic_in -s $d -j RETURN"; done
     echo "-A hassmic_in -j DROP"
@@ -381,6 +382,7 @@ load_once() {
         if [ $1 = iptables ]; then
             rules_in; rules_self
             echo "$all" | while read -r r; do [ "$r" = "-A $IN_JUMP" ] && echo "-D $IN_JUMP"; [ "$r" = "-A $SELF_JUMP" ] && echo "-D $SELF_JUMP"; done
+            echo "$all" | while read -r r; do [ "$r" = "-A $LIVE_JUMP" ] && echo "-D $LIVE_JUMP"; done; echo "-I INPUT 1 ${LIVE_JUMP#INPUT }"   # live-hook: Live's port, before the two below (they push it third)
             echo "-I INPUT 1 ${IN_JUMP#INPUT }"
             echo "-I INPUT 1 ${SELF_JUMP#INPUT }"         # (first of all: then the plugins' ports' chain)
         fi
@@ -412,6 +414,7 @@ load_each() {
         $1 -w -N hassmic_in 2>/dev/null
         $1 -w -F hassmic_in
         rules_in | while read -r r; do $1 -w $r || echo "!! plugins' ports admitted from anywhere ($1): the socket's own filter alone holds them"; done
+        while $1 -w -D $LIVE_JUMP 2>/dev/null; do :; done; $1 -w -I INPUT 1 ${LIVE_JUMP#INPUT } || echo "!! hassmic Live's port admitted from anywhere ($1): its own check of the source alone holds it"   # live-hook: before the two below (they push it third)
         while $1 -w -D $IN_JUMP 2>/dev/null; do :; done
         $1 -w -I INPUT 1 ${IN_JUMP#INPUT } || echo "!! plugins' ports admitted from anywhere ($1): the socket's own filter alone holds them"
         $1 -w -N hassmic_self 2>/dev/null
@@ -455,6 +458,7 @@ wrong() {
             [ "$($t -w -S hassmic_self 2>/dev/null)" = "$(echo "-N hassmic_self"; rules_self)" ] || { echo "$t: hassmic_self is not as loaded (the Echo's address)"; return 1; }
             o=$($t -w -S INPUT 2>/dev/null)
             case "${o#*"$NL"}$NL" in "-A $SELF_JUMP$NL-A $IN_JUMP$NL"*) ;; *) echo "$t: hassmic_self and hassmic_in are not first in INPUT (plugins' ports)"; return 1;; esac
+            case "${o#*"$NL"}$NL" in "-A $SELF_JUMP$NL-A $IN_JUMP$NL-A $LIVE_JUMP$NL"*) ;; *) echo "$t: hassmic Live's port is not third in INPUT (hassmic_in)"; return 1;; esac   # live-hook
         fi
         all=$($t -w -S 2>/dev/null)
         case "$NL$all" in *"$NL-P INPUT DROP$NL"*) ;; *) echo "$t: INPUT policy is not DROP"; return 1;; esac

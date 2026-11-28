@@ -172,6 +172,9 @@ static struct txstat {
     float gain;                                         /* micgain's at the end (micAsr) */
 } tx;
 
+/* hassmic Live (live.c, which sets it at its start; NULL in call.c's unit tests): its call takes no call microphone */
+int (*_Atomic live_callmic_hook)(void);  /* live-hook: hassmic Live (live.h) */
+
 static long long now_ms(void)
 {
     struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -489,6 +492,7 @@ static void *callmic_thread(void *arg)
         pthread_mutex_unlock(&ml);
         if (!callmic_present()) { wait_call_over(gen); continue; }
         long long t0 = now_ms();
+        if (live_callmic_hook && live_callmic_hook()) { wait_call_over(gen); continue; }   /* live-hook: Live on the assistant's microphone (live.c) */
         while (atomic_load(&voip_gen) != gen && call_gen_is(gen) && now_ms() - t0 < 1500) usleep(10000);
         if (!call_gen_is(gen)) continue;
         if (atomic_load(&voip_gen) != gen || callmic_open()) {

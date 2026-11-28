@@ -4,6 +4,7 @@
  * two reflections: what Amazon's echo canceller leaves of them on an Echo (earsup.h). */
 #include "resample.h"
 #include "audio.h"
+#include "live_audio.h"     /* live-hook: the PC's stand-ins for athena's call microphone (live_cap_still, live_callmic_start) */
 #include <math.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -49,6 +50,7 @@ int cap_open(void)
 int cap_read(const void **data)
 {
     size_t n = 0;
+    live_cap_still();                                                       /* live-hook: HASSMIC_CALL_CAP_START (below) */
     memset(block, 0, sizeof block);
     if (cap) {
         n = fread(block, 2, 800, cap);
@@ -218,7 +220,7 @@ void      voip_close(void) { s_close(&voip); }
 static FILE *callcap; static short callblock[800];
 int  callmic_present(void) { return getenv("HASSMIC_CALL_CAP") != NULL; }
 float callmic_echo_cap(void) { return -30; }             /* (the Dots' measured cap: the tests' micHfp is theirs) */
-int  callmic_open(void) { const char *p = getenv("HASSMIC_CALL_CAP"); if (!callcap && p) callcap = fopen(p, "rb"); return callcap ? 0 : -1; }
+int  callmic_open(void) { const char *p = getenv("HASSMIC_CALL_CAP"); if (!callcap && p) { live_callmic_start(); callcap = fopen(p, "rb"); } return callcap ? 0 : -1; }   /* live-hook: HASSMIC_CALL_CAP_START (live_audio.c) */
 int  callmic_read(const void **data)
 {
     if (!callcap) return -1;

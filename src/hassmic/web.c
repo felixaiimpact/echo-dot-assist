@@ -89,6 +89,7 @@
 #include <ctype.h>
 #include "mass.h"
 #include "screen.h"
+#include "live_web.h"                  /* live-hook: hassmic Live's API on the page (live_web.c) */
 #include <errno.h>
 #include <limits.h>
 #include <fcntl.h>
@@ -4103,6 +4104,7 @@ static void handle(int fd)
     else if (!strncmp(r.path, "/api/sound/", 11)) sound_api(fd, &r);
     else if (!strncmp(r.path, "/api/sound-pack", 15)) sound_pack_api(fd, &r);
     else if (!strcmp(r.method, "GET") && !strncmp(r.path, "/api/log/", 9)) log_api(fd, &r);
+    else if (!strncmp(r.path, "/api/live", 9) && (!r.path[9] || r.path[9] == '/')) { struct live_web_ans la; live_web(&(struct live_web_req){ r.method, r.path, r.body, r.pub, r.ctr, r.blen, signed_ok(&r, strcmp(r.method, "GET") != 0) }, &la, seal2); if (la.code == 401) respond(fd, 401, la.type, NULL, la.body, la.len); else respond_s(fd, &r, la.code, la.type, NULL, la.body, la.len); }   /* live-hook: hassmic Live's API (live_web.c) */
     else respond_json(fd, 404, "{\"error\":\"not found\"}");
     free(r.body);
 }

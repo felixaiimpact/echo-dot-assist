@@ -70,6 +70,8 @@
 #include "netio.h"
 #include "lux.h"
 #include "wake.h"
+#include "wake_fw.h"                                /* live-hook: the firmware's other wake word sets */
+#include "live.h"                                   /* live-hook: hassmic Live (live.c) */
 #include "mww.h"
 #include "core.h"
 #include "ota.h"
@@ -469,6 +471,7 @@ static void playback_hint(void)
     wake_property("AlarmState", alarm);
     wake_property("AudioPlayerState", music);
     wake_property("audio_playback", alarm || music || tts);
+    if (live_playing()) wake_property("audio_playback", 1);    /* live-hook: the model's audio plays (live.c) */
 }
 
 /* ---------------------------------------------------------------- wake word models
@@ -613,6 +616,7 @@ static void wake_words_scan(void)
         }
         closedir(d);
     }
+    if (wake_listed == WAKE_AMAZON) { static struct core_wake_word fw[WAKE_FW_MAX]; for (int i = 0, k = wake_fw_scan(board.wake_manifest, wake_words, n_wake_words, MAX_WAKE_WORDS - n_wake_words - !!m_arg, fw); i < k; i++) wake_word_add(fw[i].id, fw[i].manifest); }   /* live-hook: the firmware's other sets, after the downloaded ones (wake_fw.h), a place left for -m's */
     if (m_arg) {                                    /* named after its directory, like the ones found above */
         char dir[256], *slash; snprintf(dir, sizeof dir, "%s", m_arg);
         if ((slash = strrchr(dir, '/'))) *slash = 0;
@@ -1054,6 +1058,7 @@ static void pipeline_start(uint64_t from, int source)
      * of b294fa0 (C1, C2) a follow-up Home Assistant asked for before a mute (continue_conversation, start_conversation
      * after an announcement) opened the microphone on a muted Echo, and -w remote streamed through the mute */
     if (core_muted()) { fprintf(stderr, "muted: no run starts\n"); return; }
+    live_run();                         /* live-hook: a Live session ends before a run of Home Assistant's (live.c) */
     run_over = 0; wake_wait = 0;
     quiet_abort = 0;
     mic_fresh = 1;
@@ -1342,6 +1347,7 @@ int core_call_button(void)
     if (who == CALL_DROPIN) return dropin_running() && dropin_button();
     if (who >= CALL_PLUGIN) return plugin_call_button();
     if (who == CALL_HFP) return hfp_button();
+    if (who == LIVE_CALL) return live_button();          /* live-hook: a Live session (live.c) */
     return 0;
 }
 
@@ -1364,6 +1370,7 @@ int core_call_hangup(const char *why)
     if (who == CALL_DROPIN && dropin_running()) { dropin_hangup(why); return 1; }
     if (who >= CALL_PLUGIN) return plugin_call_hangup(!strcmp(why, "the screen") ? PM_HANGUP_SCREEN : PM_HANGUP_SPOKEN);
     if (who == CALL_HFP) return hfp_hangup(why);
+    if (who == LIVE_CALL) return live_hangup(why);       /* live-hook: a Live session (live.c) */
     return 0;
 }
 
@@ -1688,6 +1695,7 @@ static int error_shows(void)
 static void trigger(int touch, uint64_t from)
 {
     pthread_mutex_lock(&core_lock);
+    if (live_trigger(touch, from, kw_slot, kw_begin)) { pthread_mutex_unlock(&core_lock); return; }    /* live-hook: the Live word, the session's (live.c) */
     /* A ringing timer stops only when told to: the button, "<wake word>, stop" (stop_word, core_transcript), Home
      * Assistant's media stop or "Stop ringing", any request with timer_stop_any.  The wake word alone puts it in the background, as on a stock Echo: the ring pauses while
      * the pipeline runs ("Alexa, how long is left on the pasta timer" while another rings) and goes on after it */
@@ -2518,6 +2526,7 @@ static void on_wake(int slot, const char *keyword, uint64_t begin, uint64_t end)
         fprintf(stderr, "wake: %s is not the wake word picked (%s), ignored\n", keyword, wake_keyword[slot]);
         return;
     }
+    if (live_wake(slot, keyword, begin, end)) return;    /* live-hook: the model's own voice saying a wake word (live.c) */
     /* In a Drop In the other side's voice plays here, and what the echo canceller leaves of its "Alexa" (meant for the
      * Echo over there) can be enough for ours.  While it talks, the wake word is left to that Echo */
     if (atomic_load(&in_call) && call_far_talking()) {
@@ -3603,6 +3612,7 @@ static void mix_apply(void)                  /* lock held: the mixer's volumes a
     atomic_store(&timers_q16, (int)lroundf(mix_gain(kind_now(VOL_TIMERS)) * 65536));
     audio_call_gain(mix_gain(kind_now(VOL_CALLS)));
     hfp_call_volume(kind_now(VOL_CALLS));          /* a phone's call: its speaker gain follows (only stored here) */
+    if (live_volume()) audio_call_gain(mix_gain(kind_now(VOL_ASSISTANT)) * live_downlink_gain());   /* live-hook: Live plays at the assistant's volume (live.c) */
 }
 
 static void tts_kind(int media)              /* the playback thread, at each start of the TTS stream */
@@ -4082,6 +4092,7 @@ static void on_volume(int dir)
      * the music; one that follows the music moves with it */
     int k = !vol_split ? -1 : atomic_load(&in_call) ? VOL_CALLS : atomic_load(&tts_on) && !tts_media ? VOL_ASSISTANT
           : atomic_load(&alarm_on) ? VOL_TIMERS : -1;
+    if (vol_split && live_volume()) k = VOL_ASSISTANT;       /* live-hook: Live plays at the assistant's volume (live.c) */
     if (k >= 0 && !kinds[k].linked) level_step(k, dir);
     else core_set_volume((core_volume() + 5) / 10 * 10 + dir * 10);
     int now = k >= 0 ? kind_volume(k) : core_volume();         /* linked: the music moved, the kind with it */
@@ -4317,6 +4328,7 @@ static void *capture_thread(void *arg)
 
         if (core_local_wake && atomic_exchange(&wake_switch, 0)) wake_load();     /* another wake word, engine or model */
         if (core_local_wake) { ring_put(pcm, n / 2); wake_feed(pcm, n / 2); }
+        live_capture(pcm, n / 2);                                  /* live-hook: a Live session's microphone (live.c) */
         if (atomic_load(&sound_want) != sound_running) {           /* Home Assistant switched sound detection */
             if (!sound_running) {
                 const char *types[SOUND_MAP]; for (int i = 0; i < SOUND_MAP; i++) types[i] = sound_map[i].amazon;
@@ -4468,6 +4480,7 @@ static void *term_thread(void *arg)
     (void)arg;
     while ((r = read(term_pipe[0], &c, 1)) < 0 && errno == EINTR) ;
     pf_shutdown();                      /* (the plugin index's thread asks nothing more; a look of its own cancelled) */
+    live_shutdown();                    /* live-hook: a Live session ends with END shutdown (live.c) */
     plugin_shutdown(2000);
     term_old(SIGTERM);
     _exit(143);                         /* (a handler before that returned instead of ending: ended all the same) */
@@ -4656,6 +4669,7 @@ int main(int argc, char **argv)
     static const struct web_hooks web_hooks = { web_attention, web_approved };
     if (core_web_port && web_start(core_web_port, &web_hooks)) { fprintf(stderr, "web: not available\n"); core_web_port = 0; }
     pf_start(core_web_port);            /* the plugin index's revocation list: daily, and between the Echos (plugin_fetch.c) */
+    { static const struct live_core lc = { on_wake, pipeline_start, sound_request, playback_hint, mix_apply, &state_since, &satellite_running, &wake_cut_ms, led, &last_wake_ms, align_ahead, &replay_from }; live_start(&lc); }   /* live-hook: hassmic Live (live.c) */
 
     int ls = net_listen(core_port);
     if (ls < 0) { perror("listen"); return 1; }

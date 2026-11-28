@@ -21,6 +21,7 @@
 #include "board.h"
 #include "btout.h"
 #include "statefile.h"
+#include "live.h"          /* live-hook: hassmic Live holds HOTWORD while it takes the call microphone (live_hot_hold) */
 #include <stdatomic.h>
 #include <sys/system_properties.h>
 #include <SLES/OpenSLES.h>
@@ -106,7 +107,7 @@ static long long now_ms(void);
  * assistant's records VOICE_RECOGNITION as it always did (the same ASR pipeline), so nothing changes for an Echo that
  * makes no calls, and a model whose policy treats HOTWORD otherwise risks only its calls */
 static atomic_int hot_for_call;
-static int want_hot(void) { return atomic_load(&hot_for_call) && !atomic_load(&hot_failed) && now_ms() >= atomic_load(&hot_later) && callmic_present(); }
+static int want_hot(void) { return (atomic_load(&hot_for_call) || live_hot_hold()) && !atomic_load(&hot_failed) && now_ms() >= atomic_load(&hot_later) && callmic_present(); }   /* live-hook: live_hot_hold (live.h) */
 #define HOT_TRIES 3                     /* failures of the moment in a row: then for good (each costs audio: a reopen) */
 static atomic_int hot_tries;            /* reset by a HOTWORD read that brought audio */
 static atomic_int cm_beside;            /* the call's recorder runs beside the HOTWORD capture (callmic_*) */
