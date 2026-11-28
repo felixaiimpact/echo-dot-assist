@@ -1,4 +1,4 @@
-/* hassmic Live's audio test, the runner (live_diag.h; docs/live-page.md "The audio test").
+/* hassmic Live's audio test, the runner (live_diag.h; docs/live.md "The audio test").
  *
  * One test at a time, on the settings page's word (live_web.c), in a thread of its own.  It takes Live's claim
  * (call.c, LIVE_CALL) as a session does, so Drop In, a plugin's call and the bridge's START are refused busy while it

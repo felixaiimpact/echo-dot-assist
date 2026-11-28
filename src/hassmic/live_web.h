@@ -1,4 +1,4 @@
-/* hassmic Live on the settings page (docs/live-page.md "The API"): web.c hands every /api/live request here at one
+/* hassmic Live on the settings page (docs/live.md "The settings page's API"): web.c hands every /api/live request here at one
  * line (live-hook), with what it found (signed_ok) and its own sealing for answers (seal2), and sends what this
  * answers through its own respond (signed by the browser's K).  Plain HTTP: the key only ever goes out sealed. */
 #ifndef LIVE_WEB_H

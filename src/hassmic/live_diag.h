@@ -1,4 +1,4 @@
-/* hassmic Live's audio test on the Echo (docs/live-page.md "The audio test"): before a real session costs anything,
+/* hassmic Live's audio test on the Echo (docs/live.md "The audio test"): before a real session costs anything,
  * whether Live's audio path works on this Echo.  A short test "call" under Live's claim (call.c, LIVE_CALL): a known
  * sound handed to call.c's playout on the Voip stream at the assistant's volume, as a session's SPK frames are, and
  * what the session's microphone path delivers meanwhile, the assistant's microphone and then the call microphone (as
@@ -16,7 +16,7 @@ struct live_core;
 
 /* ---------------------------------------------------------------- the runner (live_diag.c) */
 
-/* live.c's hooks into it (each one line there, docs/live-page.md lists them) */
+/* live.c's hooks into it (each one line there) */
 void live_diag_init(const struct live_core *core);     /* live_start: main.c's functions (mix_apply) */
 void live_diag_capture(const int16_t *pcm, size_t n);   /* live_capture: every micAsr block, the capture thread */
 int  live_diag_end_locked(const char *why);             /* core_lock held: the test ends now (a wake word, the button,
@@ -89,7 +89,7 @@ struct ld_result {
 /* SOUND: what was handed to the playout (ld_sound's).  HFP: the call microphone's frames (Live's chain without its gain,
  * call.c's gate came first); LEVEL, ECHO_CAP: the chain's, as a session's (settings_mic_level, callmic_echo_cap) */
 void ld_analyse(const struct ld_rec *r, const int16_t *sound, int hfp, int level, float echo_cap, struct ld_result *o);
-/* Provisional thresholds (docs/live-page.md): by how far the echo stands over the room on the path's own stage */
+/* Provisional thresholds (docs/live.md "The audio test"): by how far the echo stands over the room on the path's own stage */
 #define LD_GOOD_DB   6.0f
 #define LD_USABLE_DB 15.0f
 #define LD_NOISY_DB  -35.0f             /* a room this loud: the numbers say little */

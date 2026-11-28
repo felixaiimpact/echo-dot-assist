@@ -1,4 +1,4 @@
-/* hassmic Live on the settings page: its API (live_web.h; docs/live-page.md "The API").  Every route takes a signed
+/* hassmic Live on the settings page: its API (live_web.h; docs/live.md "The settings page's API").  Every route takes a signed
  * request of an approved browser (web.c signed_ok, which web.c ran before it handed the request here); anything else
  * is told 401 and nothing about Live.
  *

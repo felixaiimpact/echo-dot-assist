@@ -216,9 +216,19 @@ Settings page only (no Home Assistant entity), kept in `state/config`. The key i
 
 Signed requests of an approved browser only (`live_web.c`): `GET /api/live` (`live_status_json`: on, key, port,
 the chosen word and its slot, the link, the session, the last end, counts; the audio test's result), `POST
-/api/live/key` "show" | "new" (the key, sealed for the browser), `POST /api/live/test` "start" | "stop": the audio test,
-which plays a known sound on the Voip stream with Live's claim and measures what each microphone path hears of it,
-on the Echo alone.
+/api/live/key` "show" | "new" (the key, sealed for the browser), `POST /api/live/test` "start" | "stop" (below). The
+page itself is `web/live.js`, which adds its rows to app.js's tables when it loads.
+
+### The audio test
+
+Before a session costs anything: does Live's audio work on this Echo? With Live's claim taken (Drop In and START
+refused busy meanwhile), for each microphone path (the assistant's, then the call microphone where the Echo has one)
+`live_diag.c` starts call.c's media as at ACCEPT, plays 1 s of silence, 3 s of a test sound (speech-shaped noise at
+-20 dBFS in 100 ms slots on a maximal-length sequence) and 1 s of silence on the Voip stream at the assistant's
+volume, and records what the path delivers as a session's MIC would get it. `live_diag_an.c` measures the room, the
+echo's level and delay (by correlation with the sequence), lost frames, and gives each path a verdict (`live_diag.h`'s
+provisional thresholds) and a recommendation for `live_microphone`. Nothing leaves the Echo; the result is kept in
+memory until hassmic restarts.
 
 ## Firmware wake word models
 

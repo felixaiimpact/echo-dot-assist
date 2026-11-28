@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""web/live.js's words (hmlive, pure: docs/live-page.md), through node: a wake word's id as the owner knows it, where the
+"""web/live.js's words (hmlive, pure), through node: a wake word's id as the owner knows it, where the
 Live word listens by live_word_slot's values (0, 1, -1, -2, -3), the bridge's line by the status (off, no key, not
 listening, not linked, linked), the last session by its END reason and who ended it (every reason docs/live.md lists
 has words of its own), the counts, the Live card's warnings (none while off; no key, not listening, no bridge, the word

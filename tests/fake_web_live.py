@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""hassmic Live on the settings page (docs/live-page.md "The API"; src/hassmic/live_web.c): what a browser gets about Live
+"""hassmic Live on the settings page (docs/live.md "The settings page's API"; src/hassmic/live_web.c): what a browser gets about Live
 and how, against build/hassmic-host with Live on, a browser approved with the action button (tests/webclient.py) and
 the bridge's end of the link (tests/livelink.py through tests/live_echo.py).
 

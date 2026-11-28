@@ -93,7 +93,7 @@ TESTS = [
     ("otatool", ["sh", "tests/otatool_test.sh"]),
 ]
 TESTS += [(n, [PY, f"tests/fake_live{s}.py"]) for n, s in (("live", ""), ("live-link", "_link"), ("live-audio", "_audio"), ("live-fallback", "_fallback"), ("live-stress", "_stress"), ("live-calls", "_calls"), ("live-captions", "_captions"), ("live-drift", "_drift"), ("live-callmic", "_callmic"))]   # live-hook: hassmic Live (docs/live.md)
-TESTS += [("live-page", [PY, "tests/fake_web_live.py"]), ("live-selftest", [PY, "tests/fake_live_selftest.py"])]   # live-hook: Live on the settings page, its audio test (docs/live-page.md)
+TESTS += [("live-page", [PY, "tests/fake_web_live.py"]), ("live-selftest", [PY, "tests/fake_live_selftest.py"])]   # live-hook: Live on the settings page, its audio test (docs/live.md)
 # what a test needs from the network, made here before the namespaces (each a no-op once done); a test whose setup
 # failed says so itself
 SETUP = {"sendspin-9": [PY, "tests/fake_ma_sendspin.py", "--setup"],      # aiosendspin 9.1.1 beside .venv's

@@ -386,7 +386,7 @@ WEB := web/index.html:/ web/app.js:/app.js web/crypto.js:/crypto.js web/tar.js:/
 build/geo_data.c: tools/geo/embed.py geo/borders.bin
 	@mkdir -p build
 	python3 tools/geo/embed.py $@ geo/borders.bin
-include live/live.mk  # live-hook: hassmic Live's rules (docs/live-hooks.md)
+include live/live.mk  # live-hook: hassmic Live's rules (docs/live.md)
 
 build/web_assets.c: tools/embed.py $(foreach w,$(WEB),$(firstword $(subst :, ,$(w))))
 	@mkdir -p build

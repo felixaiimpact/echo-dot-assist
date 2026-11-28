@@ -7,7 +7,7 @@
  * returns at once with "not mine": hassmic is upstream's.  On without a bridge linked, every wake word is upstream's
  * as well.
  *
- * The hooks (docs/live-hooks.md lists each line): main.c, call.c, settings.c call these and nothing else of live.c. */
+ * The hooks (each tagged live-hook, docs/live.md): main.c, call.c, settings.c call these and nothing else of live.c. */
 #ifndef LIVE_H
 #define LIVE_H
 #include <stddef.h>

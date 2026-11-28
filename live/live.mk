@@ -1,5 +1,5 @@
 # hassmic Live (docs/live.md): the fork's make rules, kept out of the Makefile, which upstream changes almost every day.
-# The Makefile includes this file at one line tagged live-hook (docs/live-hooks.md), after HASSMIC is defined and
+# The Makefile includes this file at one line tagged live-hook (docs/live.md), after HASSMIC is defined and
 # before the first rule that uses it, so that Live's sources can join HASSMIC here.  Only rules that extend another's
 # prerequisites (unit) and targets of our own: nothing here may come before the Makefile's default goal.
 
@@ -102,7 +102,7 @@ unit-live_lockdown:
 	.venv/bin/python tests/unit/live_lockdown_test.py
 .PHONY: unit-live_lockdown
 
-# Live on the settings page and its audio test (docs/live-page.md): the API (live_web.c, reached from web.c at one
+# Live on the settings page and its audio test (docs/live.md "The settings page's API"): the API (live_web.c, reached from web.c at one
 # line), the test's runner (live_diag.c) and its measurement (live_diag_an.c), in every build of the daemon; the page's
 # own file (web/live.js: the Live page, registered with app.js's tables when it loads) among the page's assets
 # (added to HASSMIC above, beside live.c: the sanitizers' builds take their sources where their rules are read, and

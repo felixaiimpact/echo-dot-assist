@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""hassmic Live's audio test on the PC (docs/live-page.md "The audio test"; src/hassmic/live_diag.c, live_diag_an.c), as
+"""hassmic Live's audio test on the PC (docs/live.md "The audio test"; src/hassmic/live_diag.c, live_diag_an.c), as
 the settings page runs it (POST /api/live/test, GET /api/live).  The PC has no room between its speaker and its
 microphone: HASSMIC_LIVE_DIAG_ECHO puts the test sound back into what each path delivers at a known delay and level
 (the assistant's 150 ms and 30 dB under, the call microphone's 80 ms and 40 dB under), over rooms of known noise

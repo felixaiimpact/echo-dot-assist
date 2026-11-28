@@ -1,4 +1,4 @@
-// hassmic Live on the settings page (docs/live-page.md): the page "Live" beside Plugins, and its audio test.  It joins
+// hassmic Live on the settings page (docs/live.md "The settings page's API"): the page "Live" beside Plugins, and its audio test.  It joins
 // app.js's tables when it loads (PAGES, MOVED, LAYOUT, SUB, HELP, CHOICE_NAMES, FINDABLE, PAGE_BUILD: app.js builds
 // the page only at DOMContentLoaded, after every script), so app.js itself has no line of Live's.  What the Echo says
 // comes from GET /api/live (src/hassmic/live_web.c), polled while the page shows; the key only ever comes sealed for

@@ -1,4 +1,4 @@
-/* hassmic Live's audio test: the sound and the measurement (live_diag.h; docs/live-page.md "The audio test").
+/* hassmic Live's audio test: the sound and the measurement (live_diag.h; docs/live.md "The audio test").
  *
  * The echo is measured on the path's own frames, without a model of the room: the sound handed to the playout is
  * known sample for sample and by when (frame i of a part at 20 i ms after its T0), each block of the microphone by when

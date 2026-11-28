@@ -1,4 +1,4 @@
-/* hassmic Live's audio test, its measurement alone (src/hassmic/live_diag_an.c; docs/live-page.md "The audio test"):
+/* hassmic Live's audio test, its measurement alone (src/hassmic/live_diag_an.c; docs/live.md "The audio test"):
  * recordings made here with an echo of known delay and level over a room of known noise, as the PC's and an Echo's
  * paths would deliver them (blocks of 50 ms with their times, or 20 ms frames), and what ld_analyse finds in them: the
  * level sent, the room, the echo, how far it stands over the room and how much under what was sent, its delay; no echo,
