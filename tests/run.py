@@ -40,6 +40,7 @@ TESTS = [
     ("esphome-timers", [PY, "tests/fake_ha_esphome_timers.py"]),
     ("end-of-request", [PY, "tests/fake_ha_end.py"]),
     ("wakealign", [PY, "tests/fake_ha_wakealign.py"]),
+    ("fw-words", [PY, "tests/fake_ha_fwwords.py"]),     # live-hook: the firmware's other wake word sets (wake_fw.c)
     ("sendspin", [PY, "tests/fake_ma_sendspin.py"]),
     ("sendspin-9", [PY, "tests/fake_ma_sendspin.py", "--legacy"]),
     ("wifi", [PY, "tests/fake_web_wifi.py"]),
@@ -91,6 +92,8 @@ TESTS = [
     ("ma-api", [PY, "tests/fake_ma_api.py"]),
     ("otatool", ["sh", "tests/otatool_test.sh"]),
 ]
+TESTS += [(n, [PY, f"tests/fake_live{s}.py"]) for n, s in (("live", ""), ("live-link", "_link"), ("live-audio", "_audio"), ("live-fallback", "_fallback"), ("live-stress", "_stress"), ("live-calls", "_calls"), ("live-captions", "_captions"), ("live-drift", "_drift"), ("live-callmic", "_callmic"))]   # live-hook: hassmic Live (docs/live.md)
+TESTS += [("live-page", [PY, "tests/fake_web_live.py"]), ("live-selftest", [PY, "tests/fake_live_selftest.py"])]   # live-hook: Live on the settings page, its audio test (docs/live-page.md)
 # what a test needs from the network, made here before the namespaces (each a no-op once done); a test whose setup
 # failed says so itself
 SETUP = {"sendspin-9": [PY, "tests/fake_ma_sendspin.py", "--setup"],      # aiosendspin 9.1.1 beside .venv's
@@ -116,6 +119,7 @@ def other_socket(kind, host, port, backlog=4):
 # An address on lo for a test that has to send from one that is not on a local network (plugins-sync: a member's word
 # from outside it, which plugin_fetch.c pf_message drops); made here, where the namespace's root still may
 LO_ADDRS = {"plugins-sync": "ip addr add 198.51.100.9/32 dev lo && "}
+LO_ADDRS["live-link"] = "ip addr add 198.51.100.9/32 dev lo && "     # live-hook: a bridge outside the local network (tests/fake_live_link.py)
 
 
 def netns(argv, peer=False, name=""):
